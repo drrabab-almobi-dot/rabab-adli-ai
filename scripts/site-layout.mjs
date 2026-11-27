@@ -70,7 +70,9 @@ function defaultSchema(pathname, title, description, url) {
   return [{ ...base, '@type': 'WebPage' }, crumbs];
 }
 
-export function staticPage({ pathname, title, description: rawDescription, body, schema: rawSchema = [], article = false }, siteBase) {
+export function staticPage({
+  pathname, title, description: rawDescription, body, schema: rawSchema = [], article = false, noindex = false,
+}, siteBase) {
   const description = capDescription(rawDescription);
   const depth = pathname.split('/').length - 1;
   const root = '../'.repeat(depth) || './';
@@ -90,7 +92,7 @@ export function staticPage({ pathname, title, description: rawDescription, body,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${safeTitle}</title>
 <meta name="description" content="${safeDescription}">
-${baseTag}<link rel="canonical" href="${url}">
+${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${baseTag}<link rel="canonical" href="${url}">
 <meta property="og:type" content="${article ? 'article' : 'website'}">
 <meta property="og:title" content="${safeTitle}">
 <meta property="og:description" content="${safeDescription}">

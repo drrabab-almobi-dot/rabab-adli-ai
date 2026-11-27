@@ -104,5 +104,5 @@ ${recommendedGuides ? `<section aria-labelledby="entity-guides"><h2 id="entity-g
   ${similarList}
 </section>
 <p>استعرض <a href="../../${regionPath}">جهات ${region}</a> أو ارجع إلى <a href="../../#q">البحث في الدليل</a>. تجد في <a href="../../articles/">المدونة</a> أدلة عن القنوات والخدمات الرسمية، ومنها <a href="../../articles/${service}.html">${escapeHtml(serviceTitle)}</a>.</p>`;
-  return { pathname, title, description, body, schema: [jsonLd, breadcrumb] };
+  return { pathname, title, description, body, schema: [jsonLd, breadcrumb], noindex: true };
 }
