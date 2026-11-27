@@ -53,15 +53,15 @@ if (courtPages.length !== entities.length) {
   fail(`عدد صفحات الجهات ${courtPages.length} لا يطابق عدد السجلات ${entities.length}`);
 }
 
-const contentPages = [
-  ...information.map(({ pathname }) => pathname),
+const sitemapPagePaths = new Set([
+  'index.html', 'about.html', 'contact.html',
   'articles/index.html', ...articles.map(({ slug }) => `articles/${slug}.html`),
   'regions/index.html', ...regions.map(([slug]) => `regions/${slug}.html`),
-];
+]);
 
 const sitemap = readFileSync(requireFile('sitemap.xml'), 'utf8');
 const sitemapUrls = new Set(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]));
-const expectedCount = entities.length + contentPages.length + 1;
+const expectedCount = sitemapPagePaths.size;
 if (sitemapUrls.size !== expectedCount) {
   fail(`Sitemap contains ${sitemapUrls.size} URLs, expected ${expectedCount}`);
 }
@@ -72,7 +72,7 @@ if (!readFileSync(requireFile('robots.txt'), 'utf8').includes(`Sitemap: ${site}/
 const titles = new Set();
 const descriptions = new Set();
 const allPages = [
-  'index.html', ...contentPages,
+  ...new Set([...sitemapPagePaths, ...information.map(({ pathname }) => pathname)]),
   ...courtPages.map(({ name }) => `courts/${name}/index.html`),
 ];
 for (const page of allPages) {
@@ -86,8 +86,18 @@ for (const page of allPages) {
   }
   titles.add(title);
   descriptions.add(description);
-  if (!sitemapUrls.has(url) || !head.includes(`<link rel="canonical" href="${url}">`)) {
-    fail(`Missing sitemap entry or canonical URL: ${page}`);
+  if (sitemapUrls.has(url) !== sitemapPagePaths.has(page)) {
+    fail(`Incorrect sitemap inclusion: ${page}`);
+  }
+  if (!head.includes(`<link rel="canonical" href="${url}">`)) {
+    fail(`Missing canonical URL: ${page}`);
+  }
+  if (page.startsWith('courts/')) {
+    if (!head.includes(`<meta name="description" content="${description}">\n<meta name="robots" content="noindex, follow">`)) {
+      fail(`Missing noindex, follow tag immediately after the description: ${page}`);
+    }
+  } else if (/<meta name="(?:robots|googlebot)" content="[^"]*\bnoindex\b/i.test(head)) {
+    fail(`Unexpected noindex directive: ${page}`);
   }
   if (head.split(adScript).length !== 2 || head.split(adMeta).length !== 2 ||
       !content.includes('aria-label="التنقل الرئيسي"')) {

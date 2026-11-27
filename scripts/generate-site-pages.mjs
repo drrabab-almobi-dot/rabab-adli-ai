@@ -230,10 +230,12 @@ export function generateSitePages(siteBase) {
   if (files.size !== pages.length) throw new Error('Duplicate static page paths');
 
   const sitemapPages = [{ pathname: '', lastModified: publishedBaseline }, ...pages];
-  const sitemapEntries = sitemapPages.map(({ pathname, lastModified = publishedBaseline }) => {
-    const encodedPath = pathname.split('/').map(encodeURIComponent).join('/');
-    return `<url><loc>${site}/${encodedPath}</loc><lastmod>${lastModified}</lastmod></url>`;
-  });
+  const sitemapEntries = sitemapPages
+    .filter(({ pathname, noindex }) => noindex !== true && pathname !== 'privacy.html' && pathname !== 'terms.html')
+    .map(({ pathname, lastModified = publishedBaseline }) => {
+      const encodedPath = pathname.split('/').map(encodeURIComponent).join('/');
+      return `<url><loc>${site}/${encodedPath}</loc><lastmod>${lastModified}</lastmod></url>`;
+    });
   files.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries.join('\n')}\n</urlset>\n`);
   return files;
 }
