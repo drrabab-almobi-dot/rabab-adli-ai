@@ -54,7 +54,7 @@ if (courtPages.length !== entities.length) {
 }
 
 const sitemapPagePaths = new Set([
-  'index.html', 'about.html', 'contact.html',
+  'index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html',
   'articles/index.html', ...articles.map(({ slug }) => `articles/${slug}.html`),
   'regions/index.html', ...regions.map(([slug]) => `regions/${slug}.html`),
 ]);

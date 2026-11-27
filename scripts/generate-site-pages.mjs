@@ -231,7 +231,7 @@ export function generateSitePages(siteBase) {
 
   const sitemapPages = [{ pathname: '', lastModified: publishedBaseline }, ...pages];
   const sitemapEntries = sitemapPages
-    .filter(({ pathname, noindex }) => noindex !== true && pathname !== 'privacy.html' && pathname !== 'terms.html')
+    .filter(({ pathname, noindex }) => noindex !== true)
     .map(({ pathname, lastModified = publishedBaseline }) => {
       const encodedPath = pathname.split('/').map(encodeURIComponent).join('/');
       return `<url><loc>${site}/${encodedPath}</loc><lastmod>${lastModified}</lastmod></url>`;
