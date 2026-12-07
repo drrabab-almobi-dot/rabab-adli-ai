@@ -57,6 +57,7 @@
 </script>
 <!-- site-style -->
 <style>
+  [hidden] { display: none !important; }
   /* ===== hero ===== */
   .hero{ padding: 46px 0 20px; text-align:center; }
   .eyebrow{
@@ -286,7 +287,7 @@
       "name": "هل بيانات الدليل محدَّثة؟",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "نعم، يُحدَّث الدليل بصفة منتظمة. في حال لاحظتَ بريدًا إلكترونيًا خاطئًا أو معلومات غير دقيقة، يُرجى التواصل معنا عبر البريد المذكور في أسفل الصفحة لمراجعتها وتصحيحها."
+        "text": "نعم، يُحدَّث الدليل بصفة منتظمة. في حال لاحظتَ بريدًا إلكترونيًا خاطئًا أو معلومات غير دقيقة، أبلغنا عبر <a href="contact.html">صفحة التواصل</a> لمراجعتها وتصحيحها."
       }
     },
     {
@@ -310,7 +311,7 @@
       "name": "هل يمكنني البحث حسب المنطقة؟",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "نعم، يمكنك استخدام قائمة التصفية حسب المنطقة الموجودة أسفل شريط البحث لتحديد منطقة بعينها كالرياض أو جدة أو الدمام أو غيرها، فتُعرض جهاتها فقط."
+        "text": "نعم، يمكنك استخدام قائمة التصفية حسب المنطقة الموجودة أسفل شريط البحث لتحديد منطقة بعينها كالرياض أو مكة المكرمة أو المنطقة الشرقية أو غيرها، فتُعرض جهاتها فقط."
       }
     }
   ]
@@ -345,35 +346,42 @@
     <div class="search-shell">
       <div class="search-inner">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="q" type="text" aria-label="ابحث في الدليل" placeholder="اكتب اسم المحكمة، المنطقة، أو نوع الجهة…" autocomplete="off">
+        <input id="q" type="text" disabled aria-label="ابحث في الدليل" placeholder="اكتب اسم المحكمة، المنطقة، أو نوع الجهة…" autocomplete="off">
         <button id="clearBtn" type="button" title="مسح" aria-label="مسح البحث">✕</button>
       </div>
     </div>
 
     <div class="stats">
-      <div class="stat"><b id="statTotal">0</b><span>إجمالي الجهات</span></div>
-      <div class="stat"><b id="statRegions">0</b><span>المناطق</span></div>
-      <div class="stat"><b id="statShown">0</b><span>المعروض حاليًا</span></div>
+      <div class="stat"><b id="statTotal"><!-- entity-total --></b><span>إجمالي الجهات</span></div>
+      <div class="stat"><b id="statRegions"><!-- region-total --></b><span>المناطق</span></div>
+      <div class="stat" id="shownStat" hidden><b id="statShown"></b><span>المعروض حاليًا</span></div>
     </div>
   </section>
 
-  <section class="filters">
+  <section class="site-content site-content--wide" aria-labelledby="directory-help">
+    <h2 id="directory-help">كيف تستخدم الدليل؟</h2>
+    <ol>
+      <li>اكتب اسم المحكمة أو كتابة العدل كما يظهر في إشعارك، وأضف اسم المدينة عند تشابه الأسماء.</li>
+      <li>صفِّ النتائج بحسب المنطقة ونوع الجهة. افتح البطاقة المطابقة للاطلاع على بيانات التواصل المنشورة.</li>
+      <li>تحقق من العنوان في المصدر الرسمي. لرفع طلب أو إيداع مستند، اتبع الخدمة المخصصة في <a href="https://najiz.sa/">ناجز</a>.</li>
+    </ol>
+    <noscript><p>يتطلب البحث تشغيل JavaScript. يمكنك قراءة أدلة المناطق والمقالات أدناه بدونه.</p></noscript>
+  </section>
+
+  <section class="filters" id="filters" hidden>
     <select id="regionFilter" aria-label="تصفية حسب المنطقة"><option value="">كل المناطق</option></select>
     <select id="categoryFilter" aria-label="تصفية حسب التصنيف"><option value="">كل التصنيفات</option></select>
     <button class="reset-btn" id="resetBtn" type="button">إعادة تعيين</button>
   </section>
 
-  <div class="results-head">
-    <span>النتائج (<b id="resultCount">0</b>)</span>
+  <div class="results-head" id="resultsHead" hidden>
+    <span>النتائج (<b id="resultCount"></b>)</span>
     <span id="activeFilters"></span>
   </div>
 
   <div id="results"></div>
-  <button id="loadMore" type="button">عرض المزيد</button>
-  <div id="emptyState" class="empty" style="display:none;">
-    <b>لا توجد نتائج مطابقة</b>
-    جرّب كلمة أخرى أو أعد ضبط الفلاتر.
-  </div>
+  <button id="loadMore" class="hide" type="button">عرض المزيد</button>
+  <div id="emptyState" class="empty" role="status" hidden></div>
 
   <div class="disclaimer">
     <b>ملاحظة هامة:</b> نحن منصة مجتمعية تعمل بالذكاء الاصطناعي وتحت إشراف المحامية د. رباب أحمد المعبي لخدمة مهنة المحاماة والمختصين ونسعد بتقييم الخدمة.
@@ -390,6 +398,8 @@
     </div>
     <div class="rate-thanks" id="rateThanks"></div>
   </div>
+
+  <!-- site-editorial -->
 
   <section class="faq-section" aria-label="الأسئلة الشائعة">
     <h2>الأسئلة الشائعة</h2>
@@ -420,7 +430,7 @@
         <span class="faq-icon" aria-hidden="true">+</span>
       </button>
       <div class="faq-answer">
-        نعم، يُحدَّث الدليل بصفة منتظمة. في حال لاحظتَ بريدًا إلكترونيًا خاطئًا أو معلومات غير دقيقة، يُرجى التواصل معنا عبر البريد المذكور في أسفل الصفحة لمراجعتها وتصحيحها.
+        نعم، يُحدَّث الدليل بصفة منتظمة. في حال لاحظتَ بريدًا إلكترونيًا خاطئًا أو معلومات غير دقيقة، أبلغنا عبر <a href="contact.html">صفحة التواصل</a> لمراجعتها وتصحيحها.
       </div>
     </div>
 
@@ -450,7 +460,7 @@
         <span class="faq-icon" aria-hidden="true">+</span>
       </button>
       <div class="faq-answer">
-        نعم، يمكنك استخدام قائمة التصفية حسب المنطقة الموجودة أسفل شريط البحث لتحديد منطقة بعينها كالرياض أو جدة أو الدمام أو غيرها، فتُعرض جهاتها فقط.
+        نعم، يمكنك استخدام قائمة التصفية حسب المنطقة الموجودة أسفل شريط البحث لتحديد منطقة بعينها كالرياض أو مكة المكرمة أو المنطقة الشرقية أو غيرها، فتُعرض جهاتها فقط.
       </div>
     </div>
   </section>
@@ -462,7 +472,6 @@
     <p>تدير المنصة شركة رباب المعبي للمحاماة والاستشارات القانونية في جدة. يمكنك التعرف على الشركة وطريقة تنظيم البيانات في صفحة <a href="about.html">من نحن</a>، أو قراءة <a href="articles/">المدونة</a> عن ناجز والمراسلات والجلسات والقنوات الرسمية. المدونة موجهة لمن يريد فهم الخطوة التالية وتجهيز استفسار واضح قبل التواصل مع الجهة المعنية.</p>
   </section>
 
-    <!-- site-popular -->
   </main>
 
   <footer>
@@ -472,7 +481,7 @@
     <div class="ltr"><i class="icon">☎</i> +966 50 464 7649 &nbsp;·&nbsp; <i class="icon">☎</i> +966 57 077 3999</div>
     <div class="ltr"><i class="icon">✉</i> rababmobilaw@gmail.com &nbsp;·&nbsp; <i class="icon">◎</i> <a href="https://rabablawyer.sa">rabablawyer.sa</a></div>
     <div class="copyright">
-      © 2026 جميع الحقوق محفوظة<br>
+      <!-- site-copyright --><br>
       منصة مجتمعية التواصل العدلي — Rabab Adli AI<br>
       لا يطلب الدليل تسجيل الدخول، ويُحفظ تقييمك على جهازك فقط. قد تستخدم خدمات Google Analytics وAdSense ملفات تعريف الارتباط وفق
       <a href="https://policies.google.com/technologies/partner-sites?hl=ar" target="_blank" rel="noopener noreferrer">سياسات Google</a>.
@@ -496,13 +505,11 @@ const els = {
   loadMore: document.getElementById('loadMore'),
   emptyState: document.getElementById('emptyState'),
   resultCount: document.getElementById('resultCount'),
-  statTotal: document.getElementById('statTotal'),
-  statRegions: document.getElementById('statRegions'),
   statShown: document.getElementById('statShown'),
   activeFilters: document.getElementById('activeFilters'),
 };
 
-// أرقام الجهات ثابتة حسب ترتيب المصدر، وهي نفسها المستخدمة في صفحات /courts/.
+// أرقام الجهات ثابتة حسب ترتيب المصدر، وهي نفسها المستخدمة في صفحات الجهات.
 DATA.forEach((entry, index) => {
   entry.id = index + 1;
 });
@@ -518,8 +525,10 @@ CATEGORIES.forEach(c => {
   els.categoryFilter.appendChild(o);
 });
 
-els.statTotal.textContent = DATA.length.toLocaleString('en-US');
-els.statRegions.textContent = REGIONS.length;
+els.q.disabled = false;
+for (const id of ['filters', 'resultsHead', 'shownStat']) {
+  document.getElementById(id).hidden = false;
+}
 
 const PAGE_SIZE = 40;
 let shown = PAGE_SIZE;
@@ -591,11 +600,12 @@ function render(){
   els.statShown.textContent = list.length.toLocaleString('en-US');
 
   if(currentList.length === 0){
-    els.emptyState.style.display = 'block';
+    els.emptyState.textContent = 'لم يطابق البحث أي سجل. جرّب كلمة أخرى أو أعد ضبط الفلاتر.';
+    els.emptyState.hidden = false;
     els.loadMore.classList.add('hide');
     return;
   }
-  els.emptyState.style.display = 'none';
+  els.emptyState.hidden = true;
 
   const frag = document.createDocumentFragment();
   list.forEach(e => {
@@ -676,34 +686,6 @@ const initialQuery = new URLSearchParams(window.location.search).get('q');
 if(initialQuery) els.q.value = initialQuery;
 applyFilters();
 
-// بيانات منظمة GovernmentOffice لكامل الجهات — مرة واحدة عند التحميل
-(function(){
-  const graph = DATA.map(e => {
-    const item = {
-      "@type": "GovernmentOffice",
-      "name": e.name,
-      "email": e.email,
-      "address": {
-        "@type": "PostalAddress",
-        "addressRegion": e.region,
-        "addressCountry": "SA"
-      }
-    };
-    if(e.phone) item.telephone = e.phone;
-    return item;
-  });
-  const ld = {
-    "@context": "https://schema.org",
-    "@graph": graph
-  };
-  const script = document.createElement('script');
-  script.type = 'application/ld+json';
-  // Escape characters that would break a <script> block
-  script.textContent = JSON.stringify(ld)
-    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
-  document.head.appendChild(script);
-})();
-
 // تقييم محلي فقط: لا يُرسل إلى خادم ولا يحتاج قاعدة بيانات.
 (function(){
   const stars = document.querySelectorAll('#starRating .star');
@@ -761,6 +743,6 @@ document.querySelectorAll('.faq-question').forEach(btn => {
 });
 </script>
 
-<noscript><p class="site-content">يتطلب البحث تشغيل JavaScript. <a href="./regions/">تصفح الدليل الكامل حسب المنطقة</a>.</p></noscript>
+
 </body>
 </html>

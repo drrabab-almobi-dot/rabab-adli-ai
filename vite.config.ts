@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import { generateSitePages, homepageDirectory } from './scripts/generate-site-pages.mjs';
-import { footerNavigation, header } from './scripts/site-layout.mjs';
+import { directoryTotals, generateSitePages, homepageDirectory } from './scripts/generate-site-pages.mjs';
+import { copyright, footerNavigation, header } from './scripts/site-layout.mjs';
 
 let siteBase = '/';
 
@@ -17,7 +17,10 @@ export default defineConfig({
         return html
           .replace('<!-- site-style -->', () => `<style>${readFileSync('public/site.css', 'utf8')}</style>`)
           .replace('<!-- site-header -->', header(0, ''))
-          .replace('<!-- site-popular -->', homepageDirectory())
+          .replace('<!-- site-editorial -->', () => homepageDirectory())
+          .replace('<!-- entity-total -->', directoryTotals.entities.toLocaleString('en-US'))
+          .replace('<!-- region-total -->', String(directoryTotals.regions))
+          .replace('<!-- site-copyright -->', copyright)
           .replace('<!-- site-footer-links -->', footerNavigation(0, ''));
       },
       configureServer(server) {

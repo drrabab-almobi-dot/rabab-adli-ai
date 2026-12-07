@@ -37,7 +37,7 @@ const categoryGuides = {
   'النيابة العامة': ['public-prosecution', 'التواصل مع النيابة العامة والقنوات الرسمية'],
 };
 
-export function courtPage(e, { regionSlug, locality, peers, nameQualifier, featuredGuides, serviceTitles }) {
+export function courtPage(e, { regionSlug, locality, nameQualifier, featuredGuides, serviceTitles }) {
   const slug = entitySlug(e);
   const pathname = `courts/${slug}/`;
   const url = `${site}/courts/${encodeURIComponent(slug)}/`;
@@ -62,7 +62,6 @@ export function courtPage(e, { regionSlug, locality, peers, nameQualifier, featu
   if (!serviceTitle) throw new Error(`Missing service guide: ${service}`);
   const recommendedGuides = featuredGuides.map(({ slug, title }) =>
     `<li><a href="../../articles/${slug}.html">${escapeHtml(title)}</a></li>`).join('');
-  const similarList = `<ul>${peers.map((entity) => `<li><a href="../${encodeURIComponent(entitySlug(entity))}/">${escapeHtml(entity.name)}</a> <small>${escapeHtml(entity.region)}</small></li>`).join('')}</ul>`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'GovernmentOrganization',
@@ -99,10 +98,6 @@ export function courtPage(e, { regionSlug, locality, peers, nameQualifier, featu
   <p>إذا احتجت إلى السؤال عن قناة إجراء، اذكر «${name}» في موضوع الرسالة بعد مطابقة الاسم في المصدر الرسمي. اكتب سؤالاً واحداً عن الإجراء واترك المستندات والبيانات الشخصية للقناة المعتمدة.</p>
 </section>
 ${recommendedGuides ? `<section aria-labelledby="entity-guides"><h2 id="entity-guides">أدلة عن الجهة وإجراءاتها</h2><ul>${recommendedGuides}</ul></section>` : ''}
-<section aria-labelledby="similar-entities">
-  <h2 id="similar-entities">جهات قريبة أو من التصنيف نفسه</h2>
-  ${similarList}
-</section>
-<p>استعرض <a href="../../${regionPath}">جهات ${region}</a> أو ارجع إلى <a href="../../#q">البحث في الدليل</a>. تجد في <a href="../../articles/">المدونة</a> أدلة عن القنوات والخدمات الرسمية، ومنها <a href="../../articles/${service}.html">${escapeHtml(serviceTitle)}</a>.</p>`;
+<p>استعرض <a href="../../${regionPath}">دليل ${region}</a> أو ارجع إلى <a href="../../#q">البحث في الدليل</a>. تجد في <a href="../../articles/">المدونة</a> أدلة عن القنوات والخدمات الرسمية، ومنها <a href="../../articles/${service}.html">${escapeHtml(serviceTitle)}</a>.</p>`;
   return { pathname, title, description, body, schema: [jsonLd, breadcrumb], noindex: true };
 }

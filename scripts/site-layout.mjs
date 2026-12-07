@@ -1,6 +1,8 @@
 export const site = 'https://rabab-adli.com';
+export const author = 'د. رباب أحمد المعبي';
 export const company = 'شركة رباب المعبي للمحاماة والاستشارات القانونية';
 export const companySite = 'https://rabablawyer.sa';
+export const copyright = `© 2026 ${company}`;
 export const adScript = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2061617274312631" crossorigin="anonymous"></script>';
 export const adMeta = '<meta name="google-adsense-account" content="ca-pub-2061617274312631">';
 
@@ -28,7 +30,7 @@ function navigation(links, label, depth, page) {
 export function header(depth, page) {
   return `<header class="top">
   <div class="brand">
-    <img src="${'../'.repeat(depth) || './'}brand.png" width="56" height="56" alt="" decoding="async">
+    <img src="${'../'.repeat(depth) || './'}brand.png" width="56" height="56" alt="شعار دليل التواصل العدلي" decoding="async">
     <div class="titles">
       <span class="main">دليل التواصل العدلي</span>
       <span class="sub">Rabab Adli AI</span>
@@ -117,7 +119,7 @@ ${body}
   <div class="brandline">دليل التواصل العدلي — Rabab Adli AI</div>
   <div>دليل مجتمعي تديره <a href="${companySite}">${company}</a> بإشراف المحامية د. رباب أحمد المعبي، وبمساعدة الذكاء الاصطناعي.</div>
   ${footerNavigation(depth, pathname)}
-  <div class="copyright">جميع الحقوق محفوظة</div>
+  <div class="copyright">${copyright}</div>
 </footer>
 </div>
 </body>
