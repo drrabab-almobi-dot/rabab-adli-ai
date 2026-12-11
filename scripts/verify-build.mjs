@@ -9,9 +9,8 @@ import {
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import articles from '../content/articles.mjs';
-import information from '../content/information.mjs';
 import regions from '../content/regions.mjs';
-import { adMeta, adScript, site } from './site-layout.mjs';
+import { adMeta, adScript, author, copyright, site } from './site-layout.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -56,7 +55,6 @@ if (courtPages.length !== entities.length) {
 const sitemapPagePaths = new Set([
   'index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html',
   'articles/index.html', ...articles.map(({ slug }) => `articles/${slug}.html`),
-  'regions/index.html', ...regions.map(([slug]) => `regions/${slug}.html`),
 ]);
 
 const sitemap = readFileSync(requireFile('sitemap.xml'), 'utf8');
@@ -72,7 +70,8 @@ if (!readFileSync(requireFile('robots.txt'), 'utf8').includes(`Sitemap: ${site}/
 const titles = new Set();
 const descriptions = new Set();
 const allPages = [
-  ...new Set([...sitemapPagePaths, ...information.map(({ pathname }) => pathname)]),
+  ...sitemapPagePaths,
+  'regions/index.html', ...regions.map(([slug]) => `regions/${slug}.html`),
   ...courtPages.map(({ name }) => `courts/${name}/index.html`),
 ];
 for (const page of allPages) {
@@ -92,20 +91,42 @@ for (const page of allPages) {
   if (!head.includes(`<link rel="canonical" href="${url}">`)) {
     fail(`Missing canonical URL: ${page}`);
   }
-  if (page.startsWith('courts/')) {
+  if (!sitemapPagePaths.has(page)) {
     if (!head.includes(`<meta name="description" content="${description}">\n<meta name="robots" content="noindex, follow">`)) {
       fail(`Missing noindex, follow tag immediately after the description: ${page}`);
     }
   } else if (/<meta name="(?:robots|googlebot)" content="[^"]*\bnoindex\b/i.test(head)) {
     fail(`Unexpected noindex directive: ${page}`);
   }
-  if (head.split(adScript).length !== 2 || head.split(adMeta).length !== 2 ||
+  if (!head.includes('<html lang="ar" dir="rtl">') || head.split(adScript).length !== (sitemapPagePaths.has(page) ? 2 : 1) || head.split(adMeta).length !== (sitemapPagePaths.has(page) ? 2 : 1) ||
       !content.includes('aria-label="التنقل الرئيسي"')) {
     fail(`Missing page navigation or incorrect AdSense configuration: ${page}`);
   }
   const footer = content.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+  if (!footer.includes(copyright)) fail(`Missing copyright: ${page}`);
+  if (sitemapPagePaths.has(page) && content.includes('/courts/')) fail(`Indexed court reference: ${page}`);
   for (const link of ['about.html', 'privacy.html', 'terms.html', 'contact.html']) {
     if (!footer.includes(`/${link}"`)) fail(`Missing footer link to ${link}: ${page}`);
+  }
+}
+
+for (const { slug } of articles) {
+  const page = `articles/${slug}.html`;
+  const content = readFileSync(requireFile(page), 'utf8');
+  const schemas = Array.from(content.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
+    ([, json]) => JSON.parse(json));
+  const article = schemas.find((item) => item['@type'] === 'Article');
+  const byline = content.match(/<aside class="article-author"[\s\S]*?<\/aside>/)?.[0] ?? '';
+  if (!article?.headline || article.author?.['@type'] !== 'Person' || article.author.name !== author ||
+      article.publisher?.['@type'] !== 'Organization' || !byline.includes(`href="../about.html">${author}`) ||
+      ![article.datePublished, article.dateModified].every((date) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(date) && byline.includes(`<time datetime="${date}">${date}</time>`))) {
+    fail(`Incorrect article byline or structured data: ${page}`);
+  }
+  const related = new Set(Array.from(content.matchAll(/href="\.\/([a-z-]+)\.html"/g), ([, target]) => target));
+  related.delete(slug);
+  if ([...related].filter((target) => sitemapPagePaths.has(`articles/${target}.html`)).length < 2) {
+    fail(`Missing related articles: ${page}`);
   }
 }
 
