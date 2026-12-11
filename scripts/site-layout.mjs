@@ -105,9 +105,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${baseTag}<l
 <link rel="icon" href="${root}brand.png">
 <link rel="stylesheet" href="${root}site.css">
 ${schema.map((item) => `<script type="application/ld+json">${JSON.stringify(item).replaceAll('<', '\\u003c')}</script>`).join('\n')}
-${adMeta}
-${adScript}
-</head>
+${noindex ? '' : `${adMeta}\n${adScript}\n`}</head>
 <body>
 <div class="circuit-bg" aria-hidden="true"></div>
 <div class="wrap">

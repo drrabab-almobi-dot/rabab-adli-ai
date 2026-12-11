@@ -98,7 +98,7 @@ for (const page of allPages) {
   } else if (/<meta name="(?:robots|googlebot)" content="[^"]*\bnoindex\b/i.test(head)) {
     fail(`Unexpected noindex directive: ${page}`);
   }
-  if (!head.includes('<html lang="ar" dir="rtl">') || head.split(adScript).length !== 2 || head.split(adMeta).length !== 2 ||
+  if (!head.includes('<html lang="ar" dir="rtl">') || head.split(adScript).length !== (sitemapPagePaths.has(page) ? 2 : 1) || head.split(adMeta).length !== (sitemapPagePaths.has(page) ? 2 : 1) ||
       !content.includes('aria-label="التنقل الرئيسي"')) {
     fail(`Missing page navigation or incorrect AdSense configuration: ${page}`);
   }

@@ -8,6 +8,6 @@ The 2026-12-07 low-value-content rejection followed an earlier change that exclu
 
 ## Editorial review
 
-- Replace `TODO_EMAIL` with the site's approved correction email. WhatsApp instructions work in the meantime.
+- Contact uses phone and WhatsApp only. Add an email address only after one is approved.
 - Confirm current Najiz screen labels and the linked official sources. Add an anonymized real case to the Najiz guide only once a suitable case and permission to publish are available. The current example follows the official service workflow.
 - Have the supervising lawyer approve the revised regional, article, and policy copy before publication. Keep publication, editorial update, and legal review dates distinct.
