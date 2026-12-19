@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { directoryTotals, generateSitePages, homepageDirectory } from './scripts/generate-site-pages.mjs';
-import { copyright, footerNavigation, header } from './scripts/site-layout.mjs';
+import { cookieBanner, copyright, footerNavigation, header } from './scripts/site-layout.mjs';
 
 let siteBase = '/';
 
@@ -21,7 +21,8 @@ export default defineConfig({
           .replace('<!-- entity-total -->', directoryTotals.entities.toLocaleString('en-US'))
           .replace('<!-- region-total -->', String(directoryTotals.regions))
           .replace('<!-- site-copyright -->', copyright)
-          .replace('<!-- site-footer-links -->', footerNavigation(0, ''));
+          .replace('<!-- site-footer-links -->', footerNavigation(0, ''))
+          .replace('<!-- site-cookie-banner -->', () => cookieBanner('./'));
       },
       configureServer(server) {
         const { base } = server.config;

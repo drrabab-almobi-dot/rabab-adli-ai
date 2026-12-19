@@ -55,7 +55,10 @@ if (courtPages.length !== entities.length) {
 const sitemapPagePaths = new Set([
   'index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html',
   'articles/index.html', ...articles.map(({ slug }) => `articles/${slug}.html`),
+  'regions/index.html', ...regions.map(([slug]) => `regions/${slug}.html`),
 ]);
+// Indexed pages whose content is too thin for ads under the AdSense content policy.
+const noAdsPagePaths = new Set(['contact.html', 'regions/index.html']);
 
 const sitemap = readFileSync(requireFile('sitemap.xml'), 'utf8');
 const sitemapUrls = new Set(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]));
@@ -71,7 +74,6 @@ const titles = new Set();
 const descriptions = new Set();
 const allPages = [
   ...sitemapPagePaths,
-  'regions/index.html', ...regions.map(([slug]) => `regions/${slug}.html`),
   ...courtPages.map(({ name }) => `courts/${name}/index.html`),
 ];
 for (const page of allPages) {
@@ -98,7 +100,8 @@ for (const page of allPages) {
   } else if (/<meta name="(?:robots|googlebot)" content="[^"]*\bnoindex\b/i.test(head)) {
     fail(`Unexpected noindex directive: ${page}`);
   }
-  if (!head.includes('<html lang="ar" dir="rtl">') || head.split(adScript).length !== (sitemapPagePaths.has(page) ? 2 : 1) || head.split(adMeta).length !== (sitemapPagePaths.has(page) ? 2 : 1) ||
+  const expectsAds = sitemapPagePaths.has(page) && !noAdsPagePaths.has(page);
+  if (!head.includes('<html lang="ar" dir="rtl">') || head.split(adScript).length !== (expectsAds ? 2 : 1) || head.split(adMeta).length !== (expectsAds ? 2 : 1) ||
       !content.includes('aria-label="التنقل الرئيسي"')) {
     fail(`Missing page navigation or incorrect AdSense configuration: ${page}`);
   }

@@ -5,7 +5,7 @@ import mojServices, { serviceAccessDate } from '../content/moj-services.mjs';
 import information from '../content/information.mjs';
 import regions from '../content/regions.mjs';
 import { courtPage } from './generate-court-pages.mjs';
-import { author, company, companySite, escapeHtml, site, staticPage } from './site-layout.mjs';
+import { author, breadcrumbList, company, companySite, escapeHtml, site, staticPage } from './site-layout.mjs';
 
 const entities = JSON.parse(readFileSync(new URL('../src/data/entities.json', import.meta.url), 'utf8'));
 // The published sitemap's baseline. Set lastModified on a page when editing it on a later date.
@@ -114,6 +114,11 @@ ${faqBody}
           acceptedAnswer: { '@type': 'Answer', text: answer },
         })),
       }] : []),
+      breadcrumbList([
+        { name: 'الرئيسية', url: `${site}/` },
+        { name: 'المدونة', url: `${site}/articles/` },
+        { name: title, url: `${site}/${pathname}` },
+      ]),
     ],
   };
 }
@@ -133,7 +138,8 @@ ${orderedArticles.map(({ slug, title, description }) => `<li><a href="${slug}.ht
 
 const regionIndex = {
   pathname: 'regions/',
-  noindex: true,
+  noAds: true,
+  lastModified: '2026-12-19',
   title: 'جهات التواصل العدلي حسب مناطق السعودية | دليل التواصل العدلي',
   description: 'أدلة محلية عن المحاكم وكتابات العدل وكيفية التحقق من قنواتها الرسمية في المناطق الإدارية الثلاث عشرة.',
   body: `<h1>أدلة التواصل حسب المنطقة</h1>
@@ -146,9 +152,9 @@ ${regions.map(([slug, name]) => `<li><a href="${slug}.html">${escapeHtml(name)}<
 function regionPage([slug, name, summary, intro]) {
   return {
     pathname: `regions/${slug}.html`,
-    title: `دليل التواصل العدلي في ${name} | دليل التواصل العدلي`,
+    title: `الجهات العدلية في ${name} | دليل التواصل العدلي`,
     description: summary,
-    noindex: true,
+    lastModified: '2026-12-19',
     body: `<h1>الجهات العدلية في ${name}</h1>
 ${intro.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('\n')}
 <p><a href="https://najiz.sa/">ناجز</a> · <a href="https://www.moj.gov.sa/">وزارة العدل</a></p>
