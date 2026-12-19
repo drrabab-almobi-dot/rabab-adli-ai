@@ -130,6 +130,7 @@
   border-top: 1px solid var(--line);
   box-shadow: 0 -8px 24px rgba(0,0,0,.35);
 }
+.cookie-banner[hidden] { display: none !important; }
 .cookie-banner p { margin: 0; color: var(--text); font-size: 14px; max-width: 760px; }
 .cookie-banner a { color: var(--gold-soft); }
 .cookie-banner button {
