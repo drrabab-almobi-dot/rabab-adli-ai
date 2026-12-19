@@ -154,7 +154,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${baseTag}<l
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:site_name" content="دليل التواصل العدلي | Rabab Adli AI">
-<meta property="og:image" content="${site}/og-logo-v2.png">
+<meta property="og:image" content="${site}/og-logo-v3.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${safeTitle}">
 <meta name="twitter:description" content="${safeDescription}">
