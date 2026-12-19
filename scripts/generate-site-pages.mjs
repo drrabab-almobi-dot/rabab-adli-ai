@@ -133,7 +133,8 @@ ${orderedArticles.map(({ slug, title, description }) => `<li><a href="${slug}.ht
 
 const regionIndex = {
   pathname: 'regions/',
-  noindex: true,
+  noAds: true,
+  lastModified: '2026-12-19',
   title: 'جهات التواصل العدلي حسب مناطق السعودية | دليل التواصل العدلي',
   description: 'أدلة محلية عن المحاكم وكتابات العدل وكيفية التحقق من قنواتها الرسمية في المناطق الإدارية الثلاث عشرة.',
   body: `<h1>أدلة التواصل حسب المنطقة</h1>
@@ -148,7 +149,7 @@ function regionPage([slug, name, summary, intro]) {
     pathname: `regions/${slug}.html`,
     title: `دليل التواصل العدلي في ${name} | دليل التواصل العدلي`,
     description: summary,
-    noindex: true,
+    lastModified: '2026-12-19',
     body: `<h1>الجهات العدلية في ${name}</h1>
 ${intro.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('\n')}
 <p><a href="https://najiz.sa/">ناجز</a> · <a href="https://www.moj.gov.sa/">وزارة العدل</a></p>

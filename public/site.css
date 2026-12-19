@@ -114,3 +114,33 @@
 }
 .article-author p { margin-block: 4px; }
 .article-author time { direction: ltr; unicode-bidi: isolate; }
+
+.cookie-banner {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  background: var(--panel-2);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px rgba(0,0,0,.35);
+}
+.cookie-banner p { margin: 0; color: var(--text); font-size: 14px; max-width: 760px; }
+.cookie-banner a { color: var(--gold-soft); }
+.cookie-banner button {
+  flex-shrink: 0;
+  padding: 9px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cookie-banner button:hover { background: var(--gold-soft); }

@@ -45,6 +45,29 @@ export function footerNavigation(depth, page) {
   return navigation(footerLinks, 'روابط التذييل', depth, page);
 }
 
+export function cookieBanner(root) {
+  return `<div class="cookie-banner" id="cookieBanner" hidden role="region" aria-label="إشعار ملفات تعريف الارتباط">
+  <p>يستخدم الموقع ملفات تعريف الارتباط لخدمتَي Google Analytics وGoogle AdSense، بما يتوافق مع نظام حماية البيانات الشخصية السعودي (PDPL). راجع <a href="${root}privacy.html">سياسة الخصوصية</a> لمزيد من التفاصيل.</p>
+  <button type="button" id="cookieBannerAccept">موافق</button>
+</div>
+<script>
+(function(){
+  try {
+    var KEY = 'adliCookieConsent';
+    if (localStorage.getItem(KEY)) return;
+  } catch (e) { return; }
+  var el = document.getElementById('cookieBanner');
+  var btn = document.getElementById('cookieBannerAccept');
+  if (!el || !btn) return;
+  el.hidden = false;
+  btn.addEventListener('click', function () {
+    try { localStorage.setItem('adliCookieConsent', String(Date.now())); } catch (e) {}
+    el.hidden = true;
+  });
+})();
+</script>`;
+}
+
 
 const MAX_DESCRIPTION = 155;
 export function capDescription(text) {
@@ -73,7 +96,7 @@ function defaultSchema(pathname, title, description, url) {
 }
 
 export function staticPage({
-  pathname, title, description: rawDescription, body, schema: rawSchema = [], article = false, noindex = false,
+  pathname, title, description: rawDescription, body, schema: rawSchema = [], article = false, noindex = false, noAds = false,
 }, siteBase) {
   const description = capDescription(rawDescription);
   const depth = pathname.split('/').length - 1;
@@ -103,9 +126,10 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${baseTag}<l
 <meta property="og:site_name" content="دليل التواصل العدلي | Rabab Adli AI">
 <meta property="og:image" content="${site}/og-logo.png">
 <link rel="icon" href="${root}brand.png">
+<link rel="manifest" href="${root}manifest.json">
 <link rel="stylesheet" href="${root}site.css">
 ${schema.map((item) => `<script type="application/ld+json">${JSON.stringify(item).replaceAll('<', '\\u003c')}</script>`).join('\n')}
-${noindex ? '' : `${adMeta}\n${adScript}\n`}</head>
+${noindex || noAds ? '' : `${adMeta}\n${adScript}\n`}</head>
 <body>
 <div class="circuit-bg" aria-hidden="true"></div>
 <div class="wrap">
@@ -119,6 +143,7 @@ ${body}
   ${footerNavigation(depth, pathname)}
   <div class="copyright">${copyright}</div>
 </footer>
+${cookieBanner(root)}
 </div>
 </body>
 </html>
