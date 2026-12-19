@@ -37,7 +37,7 @@ if (readFileSync(requireFile('ads.txt'), 'utf8').trim() !== 'google.com, pub-206
 }
 
 // Preserve the published root URLs alongside the assets that Vite fingerprints.
-for (const image of ['og-logo.png', 'apple-touch-icon.png', 'favicon.png', 'icon-192.png', 'icon-512.png']) {
+for (const image of ['og-logo-v2.png', 'apple-touch-icon.png', 'favicon.png', 'icon-192.png', 'icon-512.png']) {
   copyFileSync(join(ROOT, image), join(DIST, image));
   requireFile(image);
 }
