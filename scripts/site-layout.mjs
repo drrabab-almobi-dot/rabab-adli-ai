@@ -5,6 +5,14 @@ export const companySite = 'https://rabablawyer.sa';
 export const copyright = `© 2026 ${company}`;
 export const adScript = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2061617274312631" crossorigin="anonymous"></script>';
 export const adMeta = '<meta name="google-adsense-account" content="ca-pub-2061617274312631">';
+export const analyticsId = 'G-7HZRNSQQ13';
+export const analyticsScript = `<script async src="https://www.googletagmanager.com/gtag/js?id=${analyticsId}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${analyticsId}');
+</script>`;
 
 const headerLinks = [
   ['', 'الرئيسية'], ['#q', 'الدليل'], ['articles/', 'المدونة'],
@@ -78,12 +86,30 @@ export function capDescription(text) {
   return `${(space > 80 ? cut.slice(0, space) : cut).replace(/[\s،,.؛:—-]+$/u, '')}…`;
 }
 
+// Caps only the <title>/og:title/twitter:title/schema-name text so it does not
+// get truncated in search results. Never changes the page's own <h1> or an
+// article's schema headline, which keep the full editorial title.
+const MAX_TITLE = 65;
+export function capTitle(text) {
+  const value = String(text).trim();
+  if (value.length <= MAX_TITLE) return value;
+  const cut = value.slice(0, MAX_TITLE);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 40 ? cut.slice(0, space) : cut).replace(/[\s،,.؛:—-]+$/u, '')}…`;
+}
+
+export function breadcrumbList(items) {
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(({ name, url }, index) => (
+    { '@type': 'ListItem', position: index + 1, name, item: url }
+  )) };
+}
+
 function defaultSchema(pathname, title, description, url) {
   const base = { '@context': 'https://schema.org', name: title, description, url, inLanguage: 'ar' };
-  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${site}/` },
-    { '@type': 'ListItem', position: 2, name: title, item: url },
-  ] };
+  const crumbs = breadcrumbList([
+    { name: 'الرئيسية', url: `${site}/` },
+    { name: title, url },
+  ]);
   if (pathname === 'about.html') {
     return [{ ...base, '@type': 'AboutPage', about: { '@type': 'Organization', name: company, url: companySite, telephone: '+966504647649' } }, crumbs];
   }
@@ -107,8 +133,12 @@ export function staticPage({
     ? `<base href="${escapeHtml(siteBase + pageDirectory)}">\n`
     : '';
   const url = `${site}/${pathname.split('/').map(encodeURIComponent).join('/')}`;
-  const schema = rawSchema.length ? rawSchema : defaultSchema(pathname, title, description, url);
-  const safeTitle = escapeHtml(title);
+  // Only cap the title of pages that can appear in search results. The
+  // noindex court pages keep their full, distinguishing title so no two of
+  // the 2,675 records collapse to the same truncated text.
+  const cappedTitle = noindex ? title : capTitle(title);
+  const schema = rawSchema.length ? rawSchema : defaultSchema(pathname, cappedTitle, description, url);
+  const safeTitle = escapeHtml(cappedTitle);
   const safeDescription = escapeHtml(description);
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -125,11 +155,14 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${baseTag}<l
 <meta property="og:locale" content="ar_SA">
 <meta property="og:site_name" content="دليل التواصل العدلي | Rabab Adli AI">
 <meta property="og:image" content="${site}/og-logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${safeTitle}">
+<meta name="twitter:description" content="${safeDescription}">
 <link rel="icon" href="${root}brand.png">
 <link rel="manifest" href="${root}manifest.json">
 <link rel="stylesheet" href="${root}site.css">
 ${schema.map((item) => `<script type="application/ld+json">${JSON.stringify(item).replaceAll('<', '\\u003c')}</script>`).join('\n')}
-${noindex || noAds ? '' : `${adMeta}\n${adScript}\n`}</head>
+${noindex ? '' : `${analyticsScript}\n`}${noindex || noAds ? '' : `${adMeta}\n${adScript}\n`}</head>
 <body>
 <div class="circuit-bg" aria-hidden="true"></div>
 <div class="wrap">
