@@ -6,7 +6,7 @@
  * فيظهر `GEN-RYD-LD9` مثلًا على شكل `9LD-RYD-GEN`، أو `KIT-AFIF` على شكل
  * `AFIF-KIT`، أو ينتقل مقطع إلى ما بعد النطاق (`RYD@MOJ.GOV.SA-KIT1`).
  *
- * آلية الفحص لكل إيميل في const DATA داخل index.html:
+ * آلية الفحص لكل إيميل في ملف public/data/directory.json:
  *   1. الصيغة العامة: local@domain حيث النطاق ينتهي بـ .GOV.SA ولا شيء بعده.
  *   2. لا مقطع (مفصول بـ "-") يبدأ برقم ويتبعه حروف — اتفاقية الوزارة تضع الأرقام
  *      في نهاية المقطع (ryd-bi-icc19, MAT-MAK-LD5)؛ المقاطع الرقمية بالكامل
@@ -19,14 +19,15 @@
  *           لا يظهر إلا في بدايتها (نمط الانعكاس الكلاسيكي).
  *
  * الاستخدام:
- *   node scripts/check-emails.mjs [path/to/index.html]
+ *   node scripts/check-emails.mjs [path/to/directory.json]
  *   node scripts/check-emails.mjs --update-known   (لتحديث اللقطة بعد تدقيق يدوي)
  *   node scripts/check-emails.mjs --self-test      (اختبارات ثابتة للكاشف نفسه)
- *   node scripts/check-emails.mjs --sync           (توليد src/data/entities.json من DATA في index.html)
+ *   node scripts/check-emails.mjs --sync           (توليد src/data/entities.json من public/data/directory.json)
  *
- * المصدر الوحيد للبيانات هو `const DATA` في index.html (الواجهة المعروضة فعليًا).
- * ملف src/data/entities.json نسخة مولَّدة منه لسكافولد React، ويفشل الفحص إذا
- * اختلفت النسختان — عدِّل index.html ثم شغّل --sync.
+ * المصدر الوحيد للبيانات هو `public/data/directory.json` (الملف الذي تجلبه
+ * الواجهة المعروضة فعليًا عبر fetch عند التحميل). ملف src/data/entities.json
+ * نسخة مولَّدة منه لسكافولد React، ويفشل الفحص إذا اختلفت النسختان —
+ * عدِّل public/data/directory.json ثم شغّل --sync.
  * يخرج بكود 1 مع قائمة الإيميلات المرفوضة إن وُجدت مخالفات.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -42,13 +43,10 @@ const args = process.argv.slice(2);
 const updateKnown = args.includes("--update-known");
 const selfTest = args.includes("--self-test");
 const sync = args.includes("--sync");
-const target = args.find((a) => !a.startsWith("--")) ?? join(root, "index.html");
+const target = args.find((a) => !a.startsWith("--")) ?? join(root, "public", "data", "directory.json");
 
-function loadData(htmlPath) {
-  const html = readFileSync(htmlPath, "utf8");
-  const match = html.match(/const DATA = (\[.*?\]);/s);
-  if (!match) throw new Error("لم يتم العثور على `const DATA = [...]` في " + htmlPath);
-  return JSON.parse(match[1]);
+function loadData(dataPath) {
+  return JSON.parse(readFileSync(dataPath, "utf8"));
 }
 
 function loadKnown() {
@@ -388,7 +386,7 @@ const data = loadData(target);
 
 if (sync) {
   writeFileSync(entitiesJsonPath, serializeEntities(data));
-  console.log(`✓ وُلِّد src/data/entities.json من DATA في index.html (${data.length} سجل).`);
+  console.log(`✓ وُلِّد src/data/entities.json من public/data/directory.json (${data.length} سجل).`);
   process.exit(0);
 }
 
