@@ -58,7 +58,7 @@ const sitemapPagePaths = new Set([
   'regions/index.html', ...regions.map(([slug]) => `regions/${slug}.html`),
 ]);
 // Indexed pages whose content is too thin for ads under the AdSense content policy.
-const noAdsPagePaths = new Set(['contact.html', 'regions/index.html']);
+const noAdsPagePaths = new Set(['contact.html', 'privacy.html', 'regions/index.html']);
 
 const sitemap = readFileSync(requireFile('sitemap.xml'), 'utf8');
 const sitemapUrls = new Set(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]));
