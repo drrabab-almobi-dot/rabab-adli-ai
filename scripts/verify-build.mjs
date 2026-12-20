@@ -134,11 +134,13 @@ for (const { slug } of articles) {
 }
 
 const html = readFileSync(requireFile('index.html'), 'utf8');
-const embeddedMatch = html.match(/const DATA = (\[.*?\]);/s);
-if (!embeddedMatch) fail('بيانات الجهات غير موجودة في الصفحة المبنية');
-const embedded = JSON.parse(embeddedMatch[1]);
-if (embedded.length !== entities.length) {
-  fail(`بيانات الصفحة ${embedded.length} لا تطابق ملف البيانات ${entities.length}`);
+if (!/fetch\(['"]\.\/data\/directory\.json['"]\)/.test(html)) {
+  fail('الصفحة المبنية لا تجلب data/directory.json');
+}
+const directoryJsonPath = requireFile('data/directory.json');
+const directoryJson = JSON.parse(readFileSync(directoryJsonPath, 'utf8'));
+if (directoryJson.length !== entities.length) {
+  fail(`بيانات data/directory.json ${directoryJson.length} لا تطابق ملف البيانات ${entities.length}`);
 }
 
 const deploymentInputs = [
